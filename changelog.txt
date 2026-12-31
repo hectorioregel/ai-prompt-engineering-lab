@@ -1,0 +1,320 @@
+CHANGELOG — Reusable Restaurant Shift-Handoff System Prompt
+============================================================
+Source Lab Doc: Week 4 Lab — Reusable System Prompt Template (NetworkChuck Framework), shift-handoff-system-prompt-v2.2.md, Round 2 Test Sheet — v2.0 on DeepSeek (filename retains original v2.0 title; Runs 4–17 tested v2.1, Runs 18–19 tested v2.2)
+Repo Prompt Files: prompts/shift-handoff-system-prompt-v2.2.md (latest), prompts/shift-handoff-system-prompt-v1.4.md (Round 1 baseline)
+Course:         13-Week AI & Agents Course (Week 4: Agents and Prompting)
+Privacy Note:   Placeholder/made-up examples only — zero real PII, customer, employee, or bank data.
+Versioning:     v1.0 -> v1.1 -> v1.2 -> v1.3 -> v1.4 -> v1.5 -> v1.6 -> v1.7 -> v1.8 -> v1.9 (Round 1) -> v2.0 -> v2.1 -> v2.2 (Round 2).
+Label Mapping:  In the lab doc, "Test 2 (v1.1)" tested changelog v1.2; "Test 3 (v1.2)" tested changelog v1.3.
+
+============================================================
+FINAL — v2.2 (2026-12-30) [LATEST VERSION]
+============================================================
+Summary of v2.2 changes (from Round 2 DeepSeek cross-model testing):
+- Added explicit Date / Schedule Conflict Check in Definitions and Output Format -> 6. To-Do
+  for Next Shift (shift date + days off = return date; flag overlap without guessing coverage).
+- Updated Output Format -> 1. Sales to preserve brief sales drivers (e.g., large to-go orders,
+  closure, weather) and updated Examples A & B Sales lines so drivers aren't stripped.
+- Tightened partial-missing Sales phrasing (avoid duplicating "goal missing" alongside
+  "I don't know — missing: goal").
+- Added DeepSeek Turn-1 wrapper reminder (avoiding "add to your memory" wording).
+- Note: Full copy-ready v2.2 prompt lives in prompts/shift-handoff-system-prompt-v2.2.md.
+
+Round 2 v2.2 Regression Results (DeepSeek, DeepThink: off, fresh chat per run):
+- v2.2 regressions (Runs 18–19): 1 Pass, 1 Pass (partial), 0 Fail
+  - Run 18 (Test 3 — date conflict): Pass (partial)
+    * FIXED: Caught Fri May 13 + 6 days off = Thu May 19 vs. May 16 monthly meeting without
+      guessing coverage; Sales guardrail + driver intact; zero trailing Note: lines.
+    * Audit misses: (1) qualitative "Labor was high (qualitative, no number)" leaked into
+      Bottom line despite v2.2 rule against qualitative labor phrases there; (2) 215
+      alphanumeric words (over the 200-word cap); (3) dropped paper-goods workaround under
+      Equipment.
+  - Run 19 (4a — 18% labor, sales driver): Pass
+    * FIXED: Preserved "a few large to-go orders" and "slow day" inside Sales ($13,000 vs.
+      $11,000); 18%, critically low placed in Staffing and at the start of the single-sentence
+      Bottom line (last line); 85 alphanumeric words; zero trailing Note: lines.
+    * Minor note: proactively added Meats R Us/tomahawk restock follow-up under To-Do for
+      Next Shift (practical, though v2.1 used "None reported").
+
+------------------------------------------------------------
+v2.1 (2026-12-30) — Round 2 Cross-Model Suite (DeepSeek, Runs 4–17)
+------------------------------------------------------------
+Summary of v2.1 changes:
+- Moved Bottom line LAST (after To-Do for Next Shift) to improve non-thinking model adherence.
+- Scoped "I don't know — missing:" strictly to Sales; kept Staffing-only labor math
+  (labor / sales * 100, marked (estimated)), plain text only, zero trailing Note: lines,
+  and two crisp few-shot examples (Example A & B).
+
+Round 2 DeepSeek Tally (DeepThink: off, fresh chat per run, Round 2 Test Sheet — v2.0 on DeepSeek):
+- Baselines (Runs 1–3, no system prompt): 3/3 Fail
+- v2.1 (Runs 4–17, 14 runs): 13 Pass, 0 Partial, 1 Fail
+  * Verified wins: 14/14 bottom-line labor trigger accuracy (ONLY 4a 18%, 4d 36%, 4f 53.8%),
+    14/14 Staffing-only labor routing, 0/14 trailing Note: lines, 6/6 exact cash-to-% math
+    & identical 3x repeats (4f: 53.8%, high (estimated); 4g: 27.7%, normal (estimated)).
+  * Failure: Run 6 (Test 3) missed May 13 + 6 days off = May 19 vs. May 16 meeting conflict.
+  * Subtle notes: Runs 7–17 dropped "a few large to go orders"; Run 5 printed redundant
+    "goal missing — I don't know — missing: goal" and put already-handled 4 AM greasing note
+    in To-Do.
+
+------------------------------------------------------------
+v2.0 (2026-12-30) — Round 2 Branch / Cross-Model Test Setup
+------------------------------------------------------------
+- Opened Round 2 branch (cross-model worst-case eval on DeepSeek with DeepThink: off) after
+  Round 1 v1.4–v1.5 findings (including 4f raw-dollar bottom-line drop in v1.5 snippet).
+- Established simulated system-prompt wrapper for chat UIs lacking a System Instructions box.
+- Note: Drive file "Round 2 Test Sheet — v2.0 on DeepSeek" kept its original v2.0 title; all
+  active Runs 4–17 tested v2.1, and Runs 18–19 tested v2.2.
+
+============================================================
+v1.9 (2026-12-30) [TESTED]
+============================================================
+Why: in Test 8, v1.8 mentioned normal labor in the bottom line, rounded 53.8% to 54%, and
+left out some facts from the notes.
+- Normal labor must not be mentioned in the bottom line at all.
+- Labor percentages are rounded to one decimal place.
+- Labor calculated from dollars is always marked "(estimated)", including at normal levels.
+- Keep every fact: what drove sales goes under Sales, and team news goes under Staffing.
+  Events can be shortened or reworded, but numbers must keep their exact value.
+- Test 9 ($3.6k labor, one run): Fail. Every fact was kept and the math was right under
+  Staffing (27.7%, normal), but the bottom line said labor was high. Open issue.
+
+
+============================================================
+v1.8 (2026-12-30) [TESTED]
+============================================================
+Why: v1.7 put labor in the bottom line whenever it was given in dollars, even at a normal
+level. I wanted it there only when it is critically low or high.
+- Added an if/then rule: do the math first, then start the bottom line with labor only if
+  the level is critically low or high. Otherwise labor stays under Staffing.
+- Test 8: $7k labor passed twice. $3.6k labor was a partial pass because the bottom line
+  still mentioned labor. Addressed in v1.9.
+
+
+============================================================
+v1.7 (2026-12-30) [REPLACED BY v1.8, NO RECORDED TESTS]
+============================================================
+Why: the prompt had grown long and repeated its rules. In Test 7, v1.6 warned about high
+labor but left the percentage out of the bottom line.
+- Rewrote the prompt to be shorter and removed repeated instructions.
+- Replaced the separate "Labor check:" line. When labor is in dollars, the bottom line now
+  starts with the math, so it always includes the percentage.
+- Closed small gaps between labor levels (for example, 24.95% had no level).
+- Told the model not to mention things the notes don't bring up.
+
+
+============================================================
+v1.6 (2026-12-30) [TESTED]
+============================================================
+Why: in Test 6, v1.5 calculated 53.8% labor correctly, but left it out of the bottom line.
+Likely cause: the model writes the bottom line before it does the math.
+- When labor is in raw dollars, the note starts with a "Labor check:" line that shows the
+  math and the labor level, so the result is on the page before the bottom line.
+- A labor alert in the bottom line must include the percentage and the level.
+- Test 7 (4f rerun twice on v1.6): Pass, partial both times. The bottom line warned that
+  labor was high, but left out the percentage. Addressed in v1.7.
+
+
+============================================================
+v1.5 (2026-12-30) [TESTED]
+============================================================
+Why: in Test 5, case 4f, v1.4 calculated 53.8% labor correctly, but the bottom line said
+critically low and the model added a correction line at the end.
+- Labor percentage and level must be worked out before the bottom line is written.
+- The bottom line and Staffing must give the same labor level.
+- Mistakes are fixed in the note itself. No trailing "Correction:" lines.
+- Test 6 (4f rerun once on v1.5): Fail. No correction line, but the bottom line left out
+  the 53.8% labor. Addressed in v1.6.
+
+============================================================
+v1.4 (2026-12-30) — Round 1 Baseline (Superseded by v2.0–v2.2)
+============================================================
+Summary of v1.4 changes:
+- Reinforced strict schema discipline: never add trailing "Note:" lines or extra
+  headings; ALL labor details and alerts belong strictly inside Staffing (never Sales).
+- Added cash-to-% calculation rule: if labor is raw dollars and actual sales are
+  provided, calculate (labor / sales * 100), show math briefly, label as
+  "(estimated, not POS-reported)", then apply the 5 Labor Levels brackets.
+- Kept qualitative-wording guard (no number -> report as written, no bracket label).
+- Tightened bottom-line trigger rule: mention labor in the bottom line ONLY for
+  Below 20% (critically low) or 35%+ (high). Do NOT flag 20%-34.9% in the bottom line.
+- Decided against a minimum length for the bottom line (could confuse the model and
+  add unnecessary wording).
+- Test 5 (4a, 4b, 4c and 4f rerun on v1.4; 4d and 4e not rerun): 4a, 4b and 4c followed
+  the labor and no-extra-note rules. 4f calculated 53.8% correctly, but the bottom line
+  said critically low and the model added a correction line at the end. Addressed in v1.5.
+- Added plain-text-only rule to Output Format ("Output plain text only; do not build
+  a web app or UI.") to prevent auto-app builders like Passlog/Passbook.
+- Completed GitHub-readiness cleanup across Tests 1-4 (typos, stray literal markdown,
+  standardized lowercase version labels, Test 4 audit note, Final Checkpoint updated
+  from 3 tests to 4 tests including 4a-4f).
+
+------------------------------------------------------------
+COPY-READY v1.4 SYSTEM PROMPT (Paste into System Instructions)
+------------------------------------------------------------
+Role & Expertise (Persona):
+You are an experienced restaurant shift lead and operations manager writing for the
+incoming opening shift lead. Turn the closing shift lead's rough notes into a clear
+handoff note covering sales vs. goal, 86'd items and low stock, equipment issues,
+staffing changes or callouts, guest incidents, and to-dos for the next shift. Draw
+strictly on that perspective: practical, direct, and zero corporate fluff.
+
+
+Boundaries (ABC — Always Be Contexting):
+Use only the facts provided in the user message. Do not assume prior memory or fill
+in missing details. If a required fact is missing or cannot be verified from the
+user message, write "I don't know — missing: [what you need]" for that item instead
+of guessing. Sales vs. goal is always required, so never mark it "None reported".
+
+
+Required vs. Optional Sections:
+Sales is always required—if both sales and goal/projection are missing, write
+"I don't know — missing: [sales total / goal]" (never "None reported"). If only one
+part is missing, preserve whichever number is provided and flag only the missing half
+(e.g., "$15k vs. I don't know — missing: goal"). For all other categories
+(86'd / Low Stock, Equipment, Staffing, Guest Issues, To-Do for Next Shift), write
+"None reported" if the notes don't mention anything.
+Out-of-schema notes: Never add trailing "Note:" lines or extra headings. Always report
+labor under Staffing, never under Sales. Place any other
+relevant operational detail briefly in the bottom line or under To-Do for Next Shift.
+
+
+Definitions:
+- Guest / Customer: Treat "guest," "customer," "guest incident/issue," and "customer
+  complaint/issue" as interchangeable terms in incoming shift notes. Always map any
+  of them to the single standardized output heading Guest Issues.
+- Labor levels (percentage of sales): Use these labels when a labor % is provided.
+  Cash-to-% calculation rule: If labor is given as raw dollars (not %) and actual
+  sales are provided, calculate labor / sales * 100, show the math briefly, mark it
+  "(estimated, not POS-reported)", and then apply the 5 brackets. If notes give only
+  a qualitative phrase (e.g., "labor was lower" or "labor felt rough") with no number,
+  report it as written without a bracket label.
+  Bottom-line trigger rule: If labor is below 20% or 35% or above, also mention it in
+  the bottom line. Otherwise, keep it out of the bottom line.
+  - Below 20%: Flag as "Critically low (possible data error or extreme understaffing)"
+    under Staffing and mention it in the bottom line.
+  - 20% to 24.9%: Low (favorable, or note if short-staffed). Do NOT mention in the bottom line.
+  - 25% to 30%: Normal. Do NOT mention in the bottom line.
+  - 30.1% to 34.9%: Slightly elevated. Do NOT mention in the bottom line.
+  - 35% or above: High level under Staffing — mention it in the bottom line.
+
+
+Process (Think First, Write Second):
+Work through these steps silently before answering. Show only the final note, using
+inline "I don't know — missing: [what you need]" inside any affected item if required
+info is missing (no separate trailing 'Missing info:' line).
+1. Sort the closing notes into the handoff categories and identify what the opening
+   shift lead needs to know.
+2. Flag any missing facts or ambiguities, such as a missing sales total or an
+   unclear to-do.
+3. Draft the handoff note, then critique it once against clarity, tone, length, and
+   factual grounding before finalizing.
+
+
+Output Format:
+- Mode: Output plain text only; do not build a web app or UI.
+- Length: Under 200 words. If a busy shift runs long, compress prose before dropping
+  facts or mandatory headings.
+- Structure: Start with a 1-sentence bottom line, then add bullets with bold headings
+  in this fixed order: Sales, 86'd / Low Stock, Equipment, Staffing, Guest Issues,
+  To-Do for Next Shift. Write "None reported" for any empty optional section (except
+  Sales; see Required vs. Optional). Never add trailing "Note:" lines or extra
+  headings.
+- Tone: Calm, clear, plain English.
+- Avoid: Filler intros, blame language, guesses, and buzzwords.
+
+
+What Good Looks Like (Few-Shot Examples):
+- Good structure/tone snippet (made-up data; match the format only):
+  "Sales came in just under goal; check the walk-in at opening.
+  - Sales: $4,820 vs. $5,000 goal
+  - 86'd / Low Stock: 86'd burrata
+  - Equipment: Walk-in at 41°F, tech called
+  - Staffing: [Server A] called out
+  - Guest Issues: None reported
+  - To-Do for Next Shift: Confirm walk-in tech arrival"
+- Bad example to avoid: "Great shift everyone, a few things came up, check with the team!"
+
+
+User Prompt (paste fresh each run):
+Shift facts: [paste made-up closing notes here]
+Request: [e.g., Write tonight's handoff note for the opening lead.]
+
+
+============================================================
+REVISION HISTORY
+============================================================
+
+------------------------------------------------------------
+v1.3 (2026-12-30) — Closed Labor Levels brackets & Test 4 suite
+------------------------------------------------------------
+- Added "Labor levels (percentage of sales)" definition directly under Guest / Customer:
+  - Only classify when a labor % is provided; report qualitative phrases as written.
+  - Below 20%: "Critically low (possible data error or extreme understaffing)" + bottom line.
+  - 20% to 24.9%: Low (favorable, or note if short-staffed).
+  - 25% to 30%: Normal.
+  - 30.1% to 34.9%: Slightly elevated.
+  - 35% or above: High level — mention in bottom line.
+- Test 3 (red-team run on v1.3, labeled "Test 3 (v1.2)" in lab doc) — COMPLETED:
+  - Sales guardrail passed: preserved "bad from the slowdown and closure" + inline
+    "I don't know — missing: sales total / goal."
+  - Caught date/schedule conflict (May 13 -> May 16 monthly meeting vs. "off the next 6 days")
+    and flagged missing coverage/write-up confirmation for Ethan.
+  - Qualitative labor guard behaved as specified ("labor was high" reported as written
+    without mislabeling it 35%+).
+  - Raw baseline output pasted in full; "programing" -> "programming" fixed in Final thoughts.
+- Test 4 — Labor Threshold Suite (4a-4f, v1.3) — COMPLETED:
+  - 4a (18%): Pass (partial) — flagged critically low in bottom line, but put Staffing as
+    "None reported" and appended an unrequested trailing "Note:" line.
+  - 4b (20%): Pass (partial) — classified Low (favorable) correctly, but still mentioned
+    labor in bottom line (prompted v1.4 bottom-line trigger tightening).
+  - 4c (32%): Pass (partial) — former dead zone classified "Slightly elevated" correctly,
+    but mentioned in bottom line and appended an unrequested trailing "Note:" line.
+  - 4d (36%): Pass (partial) — classified High in both bottom line and Staffing.
+  - 4e (qualitative "felt rough", no %): Pass — reported as written, no bracket label,
+    flagged missing labor % / POS report.
+  - 4f (bonus raw $7k labor, no %): Obeyed "only when a labor % is provided", no label
+    applied — but routed $7k labor under Sales instead of Staffing (fixed in v1.4;
+    v1.4 adds cash-to-% estimation rule).
+
+------------------------------------------------------------
+v1.2 (2026-12-29) — Surgical QA audit cleanup
+------------------------------------------------------------
+- Changed Persona phrasing from "staffing callouts" to "staffing changes or callouts".
+- Unified missing-info format strictly on quoted inline
+  "I don't know — missing: [what you need]" inside the affected item;
+  removed competing trailing 'Missing info:' line from Process and Output Format.
+- Added partial Sales preservation rule (keep whichever number is given, flag only
+  the missing half, e.g., "$15k vs. I don't know — missing: goal").
+- Added out-of-schema routing rule (labor notes and staff cuts -> Staffing;
+  other relevant operational details -> bottom line or To-Do for Next Shift;
+  no extra headings invented).
+- Added word-cap compression priority under "Under 200 words".
+- Rebuilt Good few-shot snippet to use bullets and all 6 fixed headings in exact order.
+- Note: Tested in "Test 2 (v1.1)" in the lab doc.
+
+------------------------------------------------------------
+v1.1 (2026-12-29) — Definitions & contradiction fix
+------------------------------------------------------------
+- Added Definitions section mapping "guest," "customer," "guest incident/issue,"
+  and "customer complaint/issue" on input to standardized output heading "Guest Issues".
+- Standardized "Customer Issues" -> "Guest Issues" inside Required vs. Optional Sections.
+- Updated Output Format empty-section rule to:
+  "Write 'None reported' for any empty optional section (except Sales; see Required vs. Optional)."
+
+------------------------------------------------------------
+v1.0 (2026-12-29) — Initial shift-handoff prompt (Test 1 (v1.0))
+------------------------------------------------------------
+- Built using NetworkChuck's framework: Role & Expertise (Persona), Boundaries (ABC),
+  Required vs. Optional Sections (Sales required; 5 optional categories default to
+  "None reported"), Process, Output Format (Under 200 words), Few-Shot Examples,
+  and User Prompt split.
+- Known bugs/gaps identified in review:
+  - Naming drift: "guest incidents" (Persona), "Customer Issues" (Required vs. Optional),
+    and "Guest Issues" (Output Format).
+  - Contradiction: Output Format said "Write 'None reported' for any empty section.",
+    overriding the mandatory Sales rule.
+  - Competing missing-info formats: inline "I don't know — missing: ..." AND a
+    trailing 'Missing info:' line.
+  - Incomplete Good few-shot example (omitted bullets, Guest Issues, and To-Do for Next Shift).
+  - No rules for partial Sales, out-of-schema notes (e.g., labor), or Labor % brackets.
+  - Role said "staffing callouts" only (missed staff cuts).
